@@ -235,7 +235,11 @@ if (!notarizeOnly) {
     workspaceRoot,
   );
   await run(process.execPath, [npmCli, "run", "verify:bundled-plugins"]);
-  await run(process.execPath, [npmCli, "run", "build"], packageEnvironment);
+  await run(
+    process.execPath,
+    [npmCli, "run", "build:desktop-only"],
+    packageEnvironment,
+  );
   const cleanupStagedDependencies = await stageX64CanvasPackage();
   try {
     await run(
@@ -254,8 +258,7 @@ if (!notarizeOnly) {
           ? "scripts/packaging/release-builder.config.cjs"
           : "scripts/packaging/engineering-builder.config.cjs",
         "--mac",
-        "dmg",
-        "zip",
+        ...(signOnly ? ["dir"] : ["dmg", "zip"]),
         ...targetArchitectures.map((architecture) => `--${architecture}`),
         "--publish",
         "never",
@@ -342,9 +345,11 @@ if (signedMode) {
       await run("/usr/sbin/spctl", ["--assess", "--type", "execute", appPath]);
     }
   }
-  await run(
-    process.execPath,
-    ["scripts/release/finalize-release.mjs"],
-    packageEnvironment,
-  );
+  if (!signOnly) {
+    await run(
+      process.execPath,
+      ["scripts/release/finalize-release.mjs"],
+      packageEnvironment,
+    );
+  }
 }

@@ -357,7 +357,7 @@ test("release uploads resume verified assets without replacing complete files", 
     .replace(/^import .*;\n/gmu, "");
   const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;
   const run = new AsyncFunction(
-    "execFileSync",
+    "execFile",
     "createHash",
     "readFileSync",
     "readdirSync",
@@ -401,37 +401,47 @@ test("release uploads resume verified assets without replacing complete files", 
     let apiFailed = false;
     const execute = async () =>
       run(
-        (_command, args) => {
-          if (args[0] === "api") {
-            if (scenario === "api-retry" && !apiFailed) {
-              apiFailed = true;
-              throw new Error("temporary API failure");
+        (_command, args, _options, callback) => {
+          try {
+            if (args[0] === "api") {
+              if (scenario === "api-retry" && !apiFailed) {
+                apiFailed = true;
+                throw new Error("temporary API failure");
+              }
+              if (args[1] === "--method" && args[2] === "DELETE") {
+                deletes.push(args[3]);
+                assets = [];
+                callback(null, "", "");
+                return;
+              }
+              callback(
+                null,
+                JSON.stringify(
+                  args[1].includes("/assets?")
+                    ? assets
+                    : [{ id: 1, tag_name: "v1.6.15", draft: true }],
+                ),
+                "",
+              );
+              return;
             }
-            if (args[1] === "--method" && args[2] === "DELETE") {
-              deletes.push(args[3]);
-              assets = [];
-              return "";
-            }
-            return JSON.stringify(
-              args[1].includes("/assets?")
-                ? assets
-                : [{ id: 1, tag_name: "v1.6.15", draft: true }],
-            );
+            assert.deepEqual(args, [
+              "release",
+              "upload",
+              "v1.6.15",
+              "release-assets/package.zip",
+              "--repo",
+              "EurekaRaider/Artemis",
+            ]);
+            uploads.push(args);
+            assert.equal(assets.length, 0);
+            assets = [{ ...expected }];
+            if (scenario === "lost-response")
+              throw new Error("upload response lost");
+            callback(null, "", "");
+          } catch (error) {
+            callback(error, "", "");
           }
-          assert.deepEqual(args, [
-            "release",
-            "upload",
-            "v1.6.15",
-            "release-assets/package.zip",
-            "--repo",
-            "EurekaRaider/Artemis",
-          ]);
-          uploads.push(args);
-          assert.equal(assets.length, 0);
-          assets = [{ ...expected }];
-          if (scenario === "lost-response")
-            throw new Error("upload response lost");
-          return "";
         },
         createHash,
         () => bytes,

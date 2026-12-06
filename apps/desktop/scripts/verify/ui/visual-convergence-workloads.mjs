@@ -14,22 +14,20 @@ const workloads = [
   { id: "goal-parity", script: "verify-goal-parity-shards.mjs" },
 ];
 
-// Balance the measured macOS workloads across separate runners. Each runner
-// stays serial so native windows and exclusive focus probes cannot interfere.
+// Balance the measured macOS workloads across separate runners (~640s each on
+// Intel). Each runner stays serial so native windows and exclusive focus probes
+// cannot interfere.
 const macosShards = [
+  ["goal-parity", "resource-center-mcp", "terminal-and-browser"],
+  ["desktop-skin-gallery-package", "large-diff-and-environment"],
   [
     "screenshot-matrix",
-    "conversation-timeline",
-    "large-diff-and-environment",
-    "resource-center-mcp",
-  ],
-  [
+    "form-controls",
+    "secondary-pages",
     "feedback-and-composer",
-    "terminal-and-browser",
     "navigation-controls",
-    "goal-parity",
+    "conversation-timeline",
   ],
-  ["form-controls", "secondary-pages", "desktop-skin-gallery-package"],
 ];
 
 export function selectVisualConvergenceWorkloads(platform, shardArgument) {

@@ -7,7 +7,8 @@
   "author": "Artemis contributors",
   "main": "dist-electron/main.js",
   "scripts": {
-    "build": "npm run build:renderer-dependencies && npm run build:electron && vite build",
+    "build": "npm run build:renderer-dependencies && npm run build:desktop-only",
+    "build:desktop-only": "npm run build:electron && vite build",
     "build:electron": "node scripts/build/build-electron.mjs",
     "build:renderer-dependencies": "npm run build:ui-libraries --prefix ../..",
     "dev": "npm run build:renderer-dependencies && npm run build:electron && concurrently -k \"vite --host 127.0.0.1\" \"wait-on tcp:5173 && cross-env ARTEMIS_DEV_SERVER_URL=http://127.0.0.1:5173 electron .\"",

@@ -108,13 +108,13 @@ jobs:
             ~/.npm
             ~/Library/Caches/electron
           key: macos-downloads-v1-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            macos-downloads-v1-${{ runner.arch }}-
       - name: Install dependencies
         run: npm ci
-      - name: Build UI library dependencies for bundled plugin verification
-        run: npm run build:ui-libraries
-      - name: Package and sign macOS ${{ matrix.arch }} DMG and ZIP
+      - name: Package and sign macOS ${{ matrix.arch }} app bundle
         run: |
-          node apps/desktop/scripts/release/validate-release-env.mjs mac
+          node apps/desktop/scripts/release/validate-release-env.mjs mac --sign-only
           npm run sign:mac:${{ matrix.arch }} -w @artemis/desktop
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -127,13 +127,14 @@ jobs:
           ARTEMIS_UPDATE_REPO: Artemis
       - name: Archive signed app and native verification modules
         run: >-
-          tar -czf signed-macos-${{ matrix.arch }}.tar.gz apps/desktop/release/${{ matrix.app_directory }} packages/platform/dist
+          GZIP=-1 tar -czf signed-macos-${{ matrix.arch }}.tar.gz apps/desktop/release/${{ matrix.app_directory }} packages/platform/dist
           packages/protocol/dist packages/plugin-contract/dist
       - name: Preserve signed app for notarization
         uses: actions/upload-artifact@v6
         with:
           name: signed-macos-${{ matrix.arch }}
           path: signed-macos-${{ matrix.arch }}.tar.gz
+          compression-level: 0
           retention-days: 1
           if-no-files-found: error
   package-macos:
@@ -172,6 +173,8 @@ jobs:
             ~/.npm
             ~/Library/Caches/electron
           key: macos-downloads-v1-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            macos-downloads-v1-${{ runner.arch }}-
       - run: npm ci
       - uses: actions/download-artifact@v6
         with:
@@ -216,7 +219,8 @@ jobs:
             node apps/desktop/scripts/release/validate-stapled-macos-app.mjs "$app"
             test "$(/usr/bin/lipo -archs "$app/Contents/MacOS/Artemis")" = "${{ matrix.macho_arch }}"
           }
-          /usr/bin/hdiutil verify "$dmg"
+          /usr/bin/hdiutil verify "$dmg" &
+          hdiutil_verify_pid=$!
           /usr/bin/unzip -t "$zip"
           /usr/bin/unzip -q "$zip" -d "$verification_root/zip"
           verify_app "$verification_root/zip/Artemis.app"
@@ -224,6 +228,7 @@ jobs:
             ARTEMIS_CAPABILITY_EXECUTABLE="$verification_root/zip/Artemis.app/Contents/MacOS/Artemis" \
               node apps/desktop/scripts/verify/native/verify-installed-intel-capabilities.mjs
           fi
+          wait "$hdiutil_verify_pid"
           mkdir "$mount_path"
           /usr/bin/hdiutil attach -readonly -nobrowse -mountpoint "$mount_path" "$dmg"
           verify_app "$mount_path/Artemis.app"
@@ -242,6 +247,7 @@ jobs:
             apps/desktop/release/Artemis-macOS-${{ matrix.arch }}-*
             apps/desktop/release/latest-mac.yml
             apps/desktop/release/release-manifest.json
+          compression-level: 0
           retention-days: 7
           if-no-files-found: error
   package-windows:
@@ -260,13 +266,20 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 26
+      - name: Cache Windows dependency downloads
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/AppData/Local/npm-cache
+            ~/AppData/Local/electron/Cache
+          key: windows-downloads-v1-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            windows-downloads-v1-${{ runner.arch }}-
       - name: Normalize reused Windows checkout to LF
         run: node scripts/ci/normalize-windows-checkout.mjs
       - name: Verify native runner architecture
         run: node -e "if (process.platform !== 'win32' || process.arch !== 'x64') process.exit(1)"
       - run: npm ci
-      - name: Build UI library dependencies for bundled plugin verification
-        run: npm run build:ui-libraries
       - name: Build and verify Windows installer and ZIP
         shell: pwsh
         run: |
@@ -300,6 +313,7 @@ jobs:
             apps/desktop/release/Artemis-Windows-x64-*.zip
             apps/desktop/release/windows-x64-update.json
             apps/desktop/release/release-manifest.json
+          compression-level: 0
           retention-days: 7
           if-no-files-found: error
   collect:
@@ -314,6 +328,13 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 26
+      - name: Cache macOS npm downloads
+        uses: actions/cache@v5
+        with:
+          path: ~/.npm
+          key: macos-npm-v1-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            macos-npm-v1-${{ runner.arch }}-
       - run: npm ci --ignore-scripts
       - uses: actions/download-artifact@v6
         with:
@@ -325,6 +346,7 @@ jobs:
         with:
           name: verified-release-assets
           path: release-assets
+          compression-level: 0
           retention-days: 7
           if-no-files-found: error
   publish:
@@ -349,6 +371,13 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 26
+      - name: Cache macOS npm downloads
+        uses: actions/cache@v5
+        with:
+          path: ~/.npm
+          key: macos-npm-v1-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            macos-npm-v1-${{ runner.arch }}-
       - name: Install release verification dependencies
         run: npm ci --ignore-scripts
       - name: Check for an identical public release
@@ -397,7 +426,7 @@ jobs:
 
           node --input-type=module <<'NODE'
 
-          import { execFileSync } from 'node:child_process';
+          import { execFile } from 'node:child_process';
 
           import { createHash } from 'node:crypto';
 
@@ -409,16 +438,21 @@ jobs:
 
           const tag = process.env.RELEASE_TAG;
 
-          const gh = (...args) => execFileSync('gh', args, {
-            encoding: 'utf8',
-            maxBuffer: 8 * 1024 * 1024,
-            stdio: ['ignore', 'pipe', 'inherit'],
-            env: { ...process.env, GODEBUG: 'http2client=0' },
-          }).trim();
+          const gh = (...args) => new Promise((resolve, reject) => {
+            execFile('gh', args, {
+              encoding: 'utf8',
+              maxBuffer: 8 * 1024 * 1024,
+              env: { ...process.env, GODEBUG: 'http2client=0' },
+            }, (error, stdout, stderr) => {
+              if (stderr) process.stderr?.write?.(stderr);
+              if (error) reject(error);
+              else resolve(stdout.trim());
+            });
+          });
 
           async function api(path) {
             for (let attempt = 0; ; attempt++) {
-              try { return JSON.parse(gh('api', `repos/${repository}/${path}`)); }
+              try { return JSON.parse(await gh('api', `repos/${repository}/${path}`)); }
               catch (error) {
                 if (attempt === 2) throw error;
                 await setTimeout(5000);
@@ -430,14 +464,18 @@ jobs:
 
           if (!release?.draft) throw new Error('Expected the existing release draft.');
 
-          for (const name of readdirSync('release-assets').sort()) {
+          const names = readdirSync('release-assets').sort();
+
+          let nextIndex = 0;
+
+          async function uploadAsset(name) {
             const path = `release-assets/${name}`;
             const bytes = readFileSync(path);
             const digest = `sha256:${createHash('sha256').update(bytes).digest('hex')}`;
             for (let attempt = 0; ; attempt++) {
               let asset = (await api(`releases/${release.id}/assets?per_page=100`)).find(item => item.name === name);
               if (asset?.state === 'starter' && !asset.digest) {
-                try { gh('api', '--method', 'DELETE', `repos/${repository}/releases/assets/${asset.id}`); }
+                try { await gh('api', '--method', 'DELETE', `repos/${repository}/releases/assets/${asset.id}`); }
                 catch (error) {
                   if (attempt === 3) throw error;
                   await setTimeout(5000);
@@ -449,14 +487,26 @@ jobs:
                 if (asset.state !== 'uploaded' || asset.size !== bytes.length || asset.digest !== digest)
                   throw new Error(`Refusing to replace different existing asset: ${name}`);
                 console.log(`Verified existing upload: ${name}`);
-                break;
+                return;
               }
               if (attempt === 3) throw new Error(`Upload not confirmed after three attempts: ${name}`);
-              try { gh('release', 'upload', tag, path, '--repo', repository); }
-              catch (error) { console.error(`Upload attempt ${attempt + 1} failed for ${name}: ${error.message}`); }
-              await setTimeout(5000);
+              let uploadFailed = false;
+              try { await gh('release', 'upload', tag, path, '--repo', repository); }
+              catch (error) {
+                uploadFailed = true;
+                console.error(`Upload attempt ${attempt + 1} failed for ${name}: ${error.message}`);
+              }
+              if (uploadFailed) await setTimeout(5000);
             }
           }
+
+          await Promise.all(
+            Array.from({ length: Math.min(4, names.length) }, async () => {
+              while (nextIndex < names.length) {
+                await uploadAsset(names[nextIndex++]);
+              }
+            }),
+          );
 
           NODE
 
@@ -491,6 +541,13 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 26
+      - name: Cache macOS npm downloads
+        uses: actions/cache@v5
+        with:
+          path: ~/.npm
+          key: macos-npm-v1-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            macos-npm-v1-${{ runner.arch }}-
       - name: Install release verification dependencies
         run: npm ci --ignore-scripts
       - name: Validate original release gates and artifact provenance

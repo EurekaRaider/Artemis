@@ -59,7 +59,11 @@ await run(
   workspaceRoot,
 );
 await run(process.execPath, [npmCli, "run", "verify:bundled-plugins"]);
-await run(process.execPath, [npmCli, "run", "build"], packageEnvironment);
+await run(
+  process.execPath,
+  [npmCli, "run", "build:desktop-only"],
+  packageEnvironment,
+);
 
 const builderArgs = [];
 if (release) {

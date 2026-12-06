@@ -44,7 +44,7 @@
     "test:im": "npm run build:core && vitest run packages/gateway/test packages/protocol/test/im*.test.ts packages/agent-host/test/runtime/im-remote-tools.test.ts packages/agent-host/test/runtime/im-delegation-park.test.ts apps/desktop/test/main/im apps/desktop/test/renderer/im apps/desktop/test/main/settings/im-native-notifications.test.ts",
     "verify:im": "npm run build && node apps/desktop/scripts/verify/features/verify-im.mjs",
     "audit:production": "node scripts/dependencies/audit-production-dependencies.mjs",
-    "build": "npm run build:core && npm run build:ui-foundation && npm run build -w @artemis/desktop",
+    "build": "npm run build:core && npm run build:ui-foundation && npm run build:desktop-only -w @artemis/desktop",
     "build:core": "npm run build -w @artemis/plugin-sdk && npm run build -w @artemis/plugin-contract && npm run build -w @artemis/protocol && npm run build -w @artemis/platform && npm run build -w @artemis/agent-host && npm run build -w @artemis/gateway",
     "build:ui-libraries": "npm run build -w @artemis/theme-contract && npm run build -w @artemis/ui && npm run build -w @artemis/theme-artemis",
     "build:ui-foundation": "npm run build:ui-libraries && npm run build -w @artemis/ui-gallery",

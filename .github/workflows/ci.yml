@@ -47,6 +47,18 @@ jobs:
             ~/.npm
             ~/Library/Caches/electron
           key: macos-downloads-v1-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            macos-downloads-v1-${{ runner.arch }}-
+      - name: Cache Windows dependency downloads
+        if: runner.os == 'Windows'
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/AppData/Local/npm-cache
+            ~/AppData/Local/electron/Cache
+          key: windows-downloads-v1-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            windows-downloads-v1-${{ runner.arch }}-
       - name: Normalize reused Windows checkout to LF
         if: matrix.platform == 'windows-x64'
         run: node scripts/ci/normalize-windows-checkout.mjs
@@ -69,8 +81,11 @@ jobs:
           node apps/desktop/scripts/build/build-computer-preview.mjs artifacts/verification/computer-use/ci-preview
       - name: Exercise background browser input and native form controls
         run: |
-          npm run build:core
+          if [ "${{ matrix.platform }}" != "windows-x64" ]; then
+            npm run build:core
+          fi
           node apps/desktop/scripts/verify/native/verify-computer-browser-input.mjs
+        shell: bash
       - name: Run portable CI checks
         if: matrix.platform == 'macos-arm64'
         run: npm run verify:ci
@@ -151,13 +166,18 @@ jobs:
             ~/.npm
             ~/Library/Caches/electron
           key: macos-downloads-v1-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            macos-downloads-v1-${{ runner.arch }}-
       - name: Verify native Intel runner
         run: node -e "if (process.platform !== 'darwin' || process.arch !== 'x64') process.exit(1)"
       - run: npm ci
       - name: Exercise background browser input and native form controls
         run: |
-          npm run build:core
+          if [ "${{ matrix.platform }}" != "windows-x64" ]; then
+            npm run build:core
+          fi
           node apps/desktop/scripts/verify/native/verify-computer-browser-input.mjs
+        shell: bash
       - name: Run shared macOS x64 CI checks
         run: npm run verify:ci -- --shared-tests
         env:
@@ -201,6 +221,8 @@ jobs:
             ~/.npm
             ~/Library/Caches/electron
           key: macos-downloads-v1-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            macos-downloads-v1-${{ runner.arch }}-
       - name: Verify native Intel runner
         run: node -e "if (process.platform !== 'darwin' || process.arch !== 'x64') process.exit(1)"
       - run: npm ci
@@ -249,6 +271,15 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 26
+      - name: Cache Windows dependency downloads
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/AppData/Local/npm-cache
+            ~/AppData/Local/electron/Cache
+          key: windows-downloads-v1-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            windows-downloads-v1-${{ runner.arch }}-
       - name: Normalize Windows checkout to LF
         run: node scripts/ci/normalize-windows-checkout.mjs
       - name: Install dependencies
@@ -290,6 +321,16 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 26
+      - name: Cache Windows dependency downloads
+        if: matrix.platform == 'windows-x64'
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/AppData/Local/npm-cache
+            ~/AppData/Local/electron/Cache
+          key: windows-downloads-v1-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            windows-downloads-v1-${{ runner.arch }}-
       - name: Normalize reused Windows checkout to LF
         if: matrix.platform == 'windows-x64'
         run: node scripts/ci/normalize-windows-checkout.mjs
@@ -354,6 +395,8 @@ jobs:
             ~/.npm
             ~/Library/Caches/electron
           key: macos-downloads-v1-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            macos-downloads-v1-${{ runner.arch }}-
       - name: Install dependencies
         run: npm ci
       - name: Verify exact-head visual workload shard
@@ -410,6 +453,8 @@ jobs:
             ~/.npm
             ~/Library/Caches/electron
           key: macos-downloads-v1-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            macos-downloads-v1-${{ runner.arch }}-
       - name: Verify native Intel runner
         run: node -e "if (process.platform !== 'darwin' || process.arch !== 'x64') process.exit(1)"
       - name: Install dependencies
@@ -472,6 +517,18 @@ jobs:
             ~/.npm
             ~/Library/Caches/electron
           key: macos-downloads-v1-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            macos-downloads-v1-${{ runner.arch }}-
+      - name: Cache Windows dependency downloads
+        if: runner.os == 'Windows'
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/AppData/Local/npm-cache
+            ~/AppData/Local/electron/Cache
+          key: windows-downloads-v1-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            windows-downloads-v1-${{ runner.arch }}-
       - name: Normalize Windows checkout
         if: matrix.platform == 'windows-x64'
         run: node scripts/ci/normalize-windows-checkout.mjs
