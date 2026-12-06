@@ -18,17 +18,9 @@ permissions:
   contents: read
 jobs:
   verify:
-    name: ${{ matrix.platform == 'windows-x64' && 'Shared checks (windows-x64)' || 'Test, typecheck, build and format (macos-arm64)' }}
+    name: Test, typecheck, build and format (macos-arm64)
     if: ${{ !inputs.hooks_only }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: macos-arm64
-            runner: macos-15
-          - platform: windows-x64
-            runner: windows-2025
-    runs-on: ${{ matrix.runner }}
+    runs-on: macos-15
     timeout-minutes: 65
     steps:
       - name: Check out repository
@@ -40,7 +32,6 @@ jobs:
         with:
           node-version: 26
       - name: Cache macOS dependency downloads
-        if: runner.os == 'macOS'
         uses: actions/cache@v5
         with:
           path: |
@@ -49,8 +40,44 @@ jobs:
           key: macos-downloads-v1-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
           restore-keys: |
             macos-downloads-v1-${{ runner.arch }}-
+      - name: Install dependencies
+        run: npm ci
+      - name: Exercise background browser input and native form controls
+        run: |
+          npm run build:core
+          node apps/desktop/scripts/verify/native/verify-computer-browser-input.mjs
+      - name: Run portable CI checks
+        run: npm run verify:ci
+        env:
+          ARTEMIS_SKIP_PRODUCTION_AUDIT: ${{ vars.ARTEMIS_SKIP_PRODUCTION_AUDIT }}
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Verify official native CLI and bundled hooks
+        run: node scripts/slack/test-slack-cli-native.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: node scripts/benchmarks/benchmark-history.mjs
+      - run: node --expose-gc scripts/benchmarks/benchmark-streaming.mjs
+      - uses: actions/upload-artifact@v6
+        with:
+          name: performance-macos-arm64
+          path: artifacts/benchmarks
+          retention-days: 14
+          if-no-files-found: error
+  windows-shared-checks:
+    name: Shared checks (windows-x64)
+    if: ${{ !inputs.hooks_only }}
+    runs-on: windows-2025
+    timeout-minutes: 65
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Set up Node.js 26
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
       - name: Cache Windows dependency downloads
-        if: runner.os == 'Windows'
         uses: actions/cache@v5
         with:
           path: |
@@ -60,40 +87,24 @@ jobs:
           restore-keys: |
             windows-downloads-v1-${{ runner.arch }}-
       - name: Normalize reused Windows checkout to LF
-        if: matrix.platform == 'windows-x64'
         run: node scripts/ci/normalize-windows-checkout.mjs
       - name: Install dependencies
         run: npm ci
       - name: Exercise independent update recovery failures
-        if: matrix.platform == 'windows-x64'
         shell: powershell
         run: ./scripts/release/test-windows-update-recovery.ps1
       - name: Check Windows design runtime sandbox before the full suite
-        if: matrix.platform == 'windows-x64'
         run: |
           npm run build:core
           npx vitest run --root apps/desktop --no-file-parallelism test/main/design/design-plugin-runtime-worker-sandbox.test.ts test/main/im/im-slack-setup-service.test.ts -t "allows reads and writes|denies network access|abnormal exit|cancels the child"
       - name: Compile Windows Computer Use helper and GPU preview without release credentials
-        if: matrix.platform == 'windows-x64'
         run: |
           cmake -S apps/desktop/native/computer-use/windows -B artifacts/verification/computer-use/ci-build -A x64
           cmake --build artifacts/verification/computer-use/ci-build --config Release
           node apps/desktop/scripts/build/build-computer-preview.mjs artifacts/verification/computer-use/ci-preview
       - name: Exercise background browser input and native form controls
-        run: |
-          if [ "${{ matrix.platform }}" != "windows-x64" ]; then
-            npm run build:core
-          fi
-          node apps/desktop/scripts/verify/native/verify-computer-browser-input.mjs
-        shell: bash
-      - name: Run portable CI checks
-        if: matrix.platform == 'macos-arm64'
-        run: npm run verify:ci
-        env:
-          ARTEMIS_SKIP_PRODUCTION_AUDIT: ${{ vars.ARTEMIS_SKIP_PRODUCTION_AUDIT }}
-          GITHUB_TOKEN: ${{ github.token }}
+        run: node apps/desktop/scripts/verify/native/verify-computer-browser-input.mjs
       - name: Run shared Windows CI checks
-        if: matrix.platform == 'windows-x64'
         run: npm run verify:ci -- --shared-tests
         env:
           ARTEMIS_SKIP_PRODUCTION_AUDIT: ${{ vars.ARTEMIS_SKIP_PRODUCTION_AUDIT }}
@@ -103,7 +114,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - name: Diagnose Windows CLI startup after failure
-        if: failure() && matrix.platform == 'windows-x64'
+        if: failure()
         shell: pwsh
         run: >
           $binary = 'artifacts/slack-cli/win32-x64/slack.exe'
@@ -141,7 +152,7 @@ jobs:
       - run: node --expose-gc scripts/benchmarks/benchmark-streaming.mjs
       - uses: actions/upload-artifact@v6
         with:
-          name: performance-${{ matrix.platform }}
+          name: performance-windows-x64
           path: artifacts/benchmarks
           retention-days: 14
           if-no-files-found: error
@@ -290,7 +301,7 @@ jobs:
         run: npm run test -w @artemis/desktop -- --shard=${{ matrix.shard }}/4
   windows-acceptance:
     name: Test, typecheck, build and format (windows-x64)
-    needs: [verify, windows-desktop-tests]
+    needs: [windows-shared-checks, windows-desktop-tests]
     if: ${{ !inputs.hooks_only && always() }}
     runs-on: windows-2025
     timeout-minutes: 3
@@ -298,7 +309,7 @@ jobs:
       - name: Require shared checks and every desktop shard
         shell: pwsh
         run: |
-          if ('${{ needs.verify.result }}' -ne 'success' -or '${{ needs.windows-desktop-tests.result }}' -ne 'success') {
+          if ('${{ needs.windows-shared-checks.result }}' -ne 'success' -or '${{ needs.windows-desktop-tests.result }}' -ne 'success') {
             throw 'Windows CI requires successful shared checks and all four desktop test shards.'
           }
   visual-convergence-electron:

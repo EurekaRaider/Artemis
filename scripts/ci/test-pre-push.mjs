@@ -5,6 +5,7 @@ import { spawnSync } from "node:child_process";
 import { runInNewContext } from "node:vm";
 import { load } from "js-yaml";
 import { selectVisualConvergenceWorkloads } from "../../apps/desktop/scripts/verify/ui/visual-convergence-workloads.mjs";
+import { cancelRedundantPushCi } from "./cancel-redundant-push-ci.mjs";
 import {
   mainPushUpdate,
   isReadmeOnlyChange,
@@ -224,6 +225,79 @@ test("Release verifies both native macOS architectures and supports packaging wi
     workflow.jobs.resume.if,
     "github.ref == 'refs/heads/main' && inputs.resume_run_id && inputs.publish",
   );
+  assert.deepEqual(workflow.jobs.prepare.permissions, {
+    contents: "read",
+    actions: "write",
+  });
+  for (const jobName of ["sign-macos", "package-macos", "package-windows"]) {
+    assert.deepEqual(workflow.jobs[jobName].permissions, { contents: "read" });
+  }
+  assert(
+    workflow.jobs.prepare.steps.some(
+      (step) => step.run === "node scripts/ci/cancel-redundant-push-ci.mjs",
+    ),
+  );
+});
+test("release deduplicates only active push CI runs on the exact commit", () => {
+  const cancelled = [];
+  const calls = [];
+  const otherHead = "b".repeat(40);
+  const result = cancelRedundantPushCi({
+    repository: "EurekaRaider/Artemis",
+    sha: head,
+    currentRunId: 900,
+    log() {},
+    runGh(args) {
+      calls.push(args);
+      if (args[1] === "--method") {
+        cancelled.push(args[3]);
+        return "";
+      }
+      return JSON.stringify({
+        workflow_runs: [
+          { id: 101, event: "push", head_sha: head, status: "in_progress" },
+          { id: 102, event: "push", head_sha: head, status: "queued" },
+          { id: 103, event: "push", head_sha: head, status: "completed" },
+          {
+            id: 104,
+            event: "pull_request",
+            head_sha: head,
+            status: "in_progress",
+          },
+          {
+            id: 105,
+            event: "push",
+            head_sha: otherHead,
+            status: "in_progress",
+          },
+          { id: 900, event: "push", head_sha: head, status: "in_progress" },
+        ],
+      });
+    },
+  });
+  assert.deepEqual(result, [101, 102]);
+  assert.deepEqual(cancelled, [
+    "repos/EurekaRaider/Artemis/actions/runs/101/cancel",
+    "repos/EurekaRaider/Artemis/actions/runs/102/cancel",
+  ]);
+  assert.throws(
+    () =>
+      cancelRedundantPushCi({
+        repository: "bad repo",
+        sha: head,
+        runGh: () => "{}",
+      }),
+    /Invalid repository/u,
+  );
+  assert.throws(
+    () =>
+      cancelRedundantPushCi({
+        repository: "EurekaRaider/Artemis",
+        sha: "not-a-sha",
+        runGh: () => "{}",
+      }),
+    /Invalid commit SHA/u,
+  );
 });
 test("native macOS package verification accepts Intel Mach-O architecture names", () => {
   const source = readFileSync(
@@ -279,9 +353,17 @@ test("Windows CI keeps the full desktop suite across isolated shards", () => {
       "vitest run --no-file-parallelism",
     ),
   );
+  assert.equal(workflow.jobs.verify["runs-on"], "macos-15");
+  assert.equal(
+    workflow.jobs["windows-shared-checks"]["runs-on"],
+    "windows-2025",
+  );
   const gate = workflow.jobs["windows-acceptance"];
   assert.equal(gate?.name, "Test, typecheck, build and format (windows-x64)");
-  assert.deepEqual(gate.needs, ["verify", "windows-desktop-tests"]);
+  assert.deepEqual(gate.needs, [
+    "windows-shared-checks",
+    "windows-desktop-tests",
+  ]);
   assert.equal(gate.if, "${{ !inputs.hooks_only && always() }}");
   const verdict = gate.steps[0].run;
   for (const job of gate.needs)
