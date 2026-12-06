@@ -1,5 +1,17 @@
-<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="32" height="32" rx="8" fill="#141413"/>
-  <circle cx="14.5" cy="16.5" r="8" fill="#FAF9F5"/>
-  <circle cx="18.2" cy="12.8" r="7.4" fill="#141413"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1E2026"/>
+      <stop offset="1" stop-color="#0D0E10"/>
+    </linearGradient>
+    <linearGradient id="brass" gradientUnits="userSpaceOnUse" x1="24" y1="8" x2="24" y2="40" gradientTransform="rotate(45 24 24)">
+      <stop offset="0" stop-color="#F3CE84"/>
+      <stop offset="1" stop-color="#D9A344"/>
+    </linearGradient>
+  </defs>
+  <rect width="48" height="48" rx="9" fill="url(#bg)" stroke="#F3F1EC" stroke-opacity=".14" stroke-width="1.2"/>
+  <g transform="translate(24.3 23.7) scale(0.82) translate(-24 -24) rotate(-45 24 24)" fill="url(#brass)" stroke="url(#brass)" stroke-linejoin="round">
+    <path d="M31.84 11.21A15 15 0 1 0 31.84 36.79A13 13 0 1 1 31.84 11.21Z" stroke-width=".8"/>
+    <path d="M41.4 24L24.4 16.4L28.7 24L24.4 31.6Z" stroke-width="1.4"/>
+  </g>
 </svg>
