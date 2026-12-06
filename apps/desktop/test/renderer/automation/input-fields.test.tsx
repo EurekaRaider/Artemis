@@ -512,7 +512,7 @@ describe("settings management operation contract (MIG5A)", () => {
     await userEvent.click(screen.getByRole("tab", { name: "Model services" }));
     const sidebar = document.querySelector(".provider-sidebar") as HTMLElement;
     expect(
-      within(sidebar).queryByRole("button", { name: /^mistral/ }),
+      within(sidebar).queryByRole("button", { name: /^amazon-bedrock/ }),
     ).toBeNull();
     await userEvent.click(
       within(sidebar).getByRole("button", { name: "Add provider" }),
@@ -524,11 +524,17 @@ describe("settings management operation contract (MIG5A)", () => {
         .sort(),
     ).toEqual([...new Set(models.map((model) => model.providerId))].sort());
     await userEvent.click(
-      within(picker).getByRole("button", { name: "mistral", exact: true }),
+      within(picker).getByRole("button", {
+        name: "amazon-bedrock",
+        exact: true,
+      }),
     );
     expect(screen.queryByRole("dialog", { name: "Add provider" })).toBeNull();
     expect(
-      within(sidebar).getByRole("button", { name: "mistral", exact: true }),
+      within(sidebar).getByRole("button", {
+        name: "amazon-bedrock",
+        exact: true,
+      }),
     ).toHaveAttribute("data-state", "selected");
     await userEvent.click(screen.getByRole("button", { name: "Add model" }));
     await userEvent.click(
@@ -536,16 +542,16 @@ describe("settings management operation contract (MIG5A)", () => {
     );
     await userEvent.click(screen.getByLabelText("Model"));
     expect(screen.getAllByRole("option")).toHaveLength(
-      models.filter((model) => model.providerId === "mistral").length,
+      models.filter((model) => model.providerId === "amazon-bedrock").length,
     );
     expect(
       screen.getByRole("option", {
-        name: "GLM-5.2 · mistral · glm-5-2",
+        name: "gpt-oss-120b · amazon-bedrock · openai.gpt-oss-120b",
       }),
     ).toBeVisible();
     expect(
       screen.getByRole("option", {
-        name: "GLM-5.2 · mistral · zai-glm-5-2",
+        name: "gpt-oss-120b · amazon-bedrock · openai.gpt-oss-120b-1:0",
       }),
     ).toBeVisible();
   });

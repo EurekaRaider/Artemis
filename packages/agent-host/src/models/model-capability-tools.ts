@@ -65,6 +65,19 @@ export function modelCapabilityTools(
             }),
           ]),
         ),
+        aspectRatio: Type.Optional(
+          Type.String({
+            minLength: 1,
+            description:
+              'Optional aspect ratio, e.g. "1:1", "16:9", "4:3", or "9:16".',
+          }),
+        ),
+        size: Type.Optional(
+          Type.String({
+            minLength: 1,
+            description: 'Optional resolution, e.g. "1K", "2K", or "4K".',
+          }),
+        ),
         metadata: Type.Optional(Type.Record(Type.String(), Type.Unknown())),
       }),
       execute: async (_id, args, signal) => {
@@ -76,11 +89,19 @@ export function modelCapabilityTools(
         );
         if (!model || !runtime.hasConfiguredAuth(model.provider))
           throw new Error("Configure this image model provider first.");
+        const aspectRatio = args.aspectRatio?.trim();
+        if (args.aspectRatio !== undefined && !aspectRatio)
+          throw new Error("Image aspectRatio must be a non-empty string.");
+        const size = args.size?.trim();
+        if (args.size !== undefined && !size)
+          throw new Error("Image size must be a non-empty string.");
         const result = await runtime.generateImages(
           model,
           { input: args.input } as ImagesContext,
           {
             ...(signal ? { signal } : {}),
+            ...(aspectRatio ? { aspectRatio } : {}),
+            ...(size ? { size } : {}),
             ...(args.metadata ? { metadata: args.metadata } : {}),
           } as ModelsImagesOptions,
         );

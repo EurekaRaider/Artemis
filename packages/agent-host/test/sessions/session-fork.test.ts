@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 import { SessionManager } from "@earendil-works/pi-coding-agent";
 import { afterEach, describe, expect, it } from "vitest";
@@ -57,14 +57,22 @@ describe("forkPiSession", () => {
       content: "Later request",
       timestamp: Date.now(),
     });
-    const historical = SessionManager.open(
-      forkPiSession(sourceFile!, firstReplyId, "Original response"),
+    const historicalFile = forkPiSession(
+      sourceFile!,
+      firstReplyId,
+      "Original response",
     );
+    expect(dirname(historicalFile)).toBe(sessions);
+    const historical = SessionManager.open(historicalFile, sessions);
     expect(historical.getEntries()).toHaveLength(2);
+    const matchedHistoricalFile = forkPiSession(
+      sourceFile!,
+      undefined,
+      "Original response",
+    );
+    expect(dirname(matchedHistoricalFile)).toBe(sessions);
     expect(
-      SessionManager.open(
-        forkPiSession(sourceFile!, undefined, "Original response"),
-      ).getEntries(),
+      SessionManager.open(matchedHistoricalFile, sessions).getEntries(),
     ).toHaveLength(2);
     expect(() =>
       forkPiSession(sourceFile!, undefined, "unknown reply"),
@@ -76,8 +84,9 @@ describe("forkPiSession", () => {
       forkPiSession(sourceFile!, "missing", "Original response"),
     ).toThrow(/not found/);
     const forkedFile = forkPiSession(sourceFile!);
-    const reopenedSource = SessionManager.open(sourceFile!);
-    const forked = SessionManager.open(forkedFile);
+    expect(dirname(forkedFile)).toBe(sessions);
+    const reopenedSource = SessionManager.open(sourceFile!, sessions);
+    const forked = SessionManager.open(forkedFile, sessions);
 
     expect(forkedFile).not.toBe(sourceFile);
     expect(reopenedSource.getEntries()).toHaveLength(3);

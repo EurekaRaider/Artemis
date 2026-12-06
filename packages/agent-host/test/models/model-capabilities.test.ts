@@ -137,6 +137,87 @@ it.each(["work", "codemode"] as const)(
   },
 );
 
+it.each(["work", "codemode"] as const)(
+  "forwards image aspectRatio, size, metadata and cancellation in %s",
+  async (mode) => {
+    const model = {
+      provider: "openrouter",
+      id: "image-fixture",
+      type: "image",
+      input: ["text"],
+    };
+    const output = [{ type: "image", data: "ZmFrZQ==", mimeType: "image/png" }];
+    const generateImages = vi.fn(async () => ({
+      stopReason: "stop",
+      provider: model.provider,
+      model: model.id,
+      output,
+    }));
+    const runtime = {
+      getModelOfType: () => model,
+      hasConfiguredAuth: () => true,
+      generateImages,
+    } as unknown as ModelRuntime;
+    const tool = modelCapabilityTools(runtime, () => mode).find(
+      (candidate) => candidate.name === "generate_image",
+    )!;
+    const signal = new AbortController().signal;
+    const result = await tool.execute(
+      "call-image",
+      {
+        provider: model.provider,
+        model: model.id,
+        input: [{ type: "text", text: "Draw a moon" }],
+        aspectRatio: " 16:9 ",
+        size: " 2K ",
+        metadata: { quality: "high" },
+      } as never,
+      signal,
+      undefined,
+      {} as never,
+    );
+    expect(generateImages).toHaveBeenCalledWith(
+      model,
+      { input: [{ type: "text", text: "Draw a moon" }] },
+      {
+        signal,
+        aspectRatio: "16:9",
+        size: "2K",
+        metadata: { quality: "high" },
+      },
+    );
+    expect(result.content).toEqual(output);
+    await expect(
+      tool.execute(
+        "call-blank-ratio",
+        {
+          provider: model.provider,
+          model: model.id,
+          input: [{ type: "text", text: "Draw a moon" }],
+          aspectRatio: "   ",
+        } as never,
+        signal,
+        undefined,
+        {} as never,
+      ),
+    ).rejects.toThrow(/aspectRatio/);
+    await expect(
+      tool.execute(
+        "call-blank-size",
+        {
+          provider: model.provider,
+          model: model.id,
+          input: [{ type: "text", text: "Draw a moon" }],
+          size: "   ",
+        } as never,
+        signal,
+        undefined,
+        {} as never,
+      ),
+    ).rejects.toThrow(/size/);
+  },
+);
+
 it("routes a virtual model through Pi with continuation affinity and bounded retry fallback", () => {
   let definition:
     Parameters<ModelRuntime["registerVirtualModel"]>[0] | undefined;

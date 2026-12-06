@@ -11,7 +11,7 @@ export async function renderShareHtml(jsonl: string): Promise<string> {
   try {
     const path = join(directory, "session.jsonl");
     await writeFile(path, jsonl, { mode: 0o600 });
-    const session = SessionManager.open(path);
+    const session = SessionManager.open(path, directory);
     const title = (session.getSessionName() ?? "Artemis")
       .replaceAll("&", "&amp;")
       .replaceAll("<", "&lt;")

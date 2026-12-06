@@ -107,6 +107,7 @@ it("releases host admission if session preparation fails before a worker starts"
         {
           tools: [],
           sessionManager: {
+            getSessionId: () => "broken-session",
             getBranch() {
               throw new Error("Session unavailable");
             },
@@ -145,7 +146,10 @@ it("preserves Pi's default queue, deadline and cancellation when no host hook is
       tools: [
         { name: "gate", description: "Gate", parameters: Type.Object({}) },
       ],
-      sessionManager: { getBranch: () => [] },
+      sessionManager: {
+        getBranch: () => [],
+        getSessionId: () => "test-session",
+      },
       async executeTool(name: string, args: Record<string, unknown>) {
         entered.resolve();
         await release.promise;
@@ -208,7 +212,10 @@ it("cancels host-queued scripts before starting a worker or executing a tool", a
       tools: [
         { name: "gate", description: "Gate", parameters: Type.Object({}) },
       ],
-      sessionManager: { getBranch: () => [] },
+      sessionManager: {
+        getBranch: () => [],
+        getSessionId: () => "test-session",
+      },
       executeTool,
     } as never,
   );
@@ -280,7 +287,10 @@ it("keeps nested supervisors alive without consuming the runnable child capacity
                 parameters: Type.Object({ depth: Type.Number() }),
               },
             ],
-            sessionManager: { getBranch: () => [] },
+            sessionManager: {
+              getBranch: () => [],
+              getSessionId: () => "test-session",
+            },
             async executeTool(name: string, args: { depth: number }) {
               const child = await lease.suspend(() => run(args.depth, "child"));
               return {
@@ -327,7 +337,10 @@ it("preserves parallel tool calls inside a single script", async () => {
       tools: [
         { name: "gate", description: "Gate", parameters: Type.Object({}) },
       ],
-      sessionManager: { getBranch: () => [] },
+      sessionManager: {
+        getBranch: () => [],
+        getSessionId: () => "test-session",
+      },
       async executeTool(name: string, args: Record<string, unknown>) {
         if (++calls === 8) release.resolve();
         await release.promise;
@@ -359,7 +372,10 @@ it.each([1, 2, 4, 8, 16, 64])(
       tools: [
         { name: "gate", description: "Gate", parameters: Type.Object({}) },
       ],
-      sessionManager: { getBranch: () => [] },
+      sessionManager: {
+        getBranch: () => [],
+        getSessionId: () => "test-session",
+      },
       async executeTool(name: string, args: Record<string, unknown>) {
         if (++entered === count) ready.resolve();
         await release.promise;

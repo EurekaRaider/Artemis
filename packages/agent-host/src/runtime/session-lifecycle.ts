@@ -361,7 +361,12 @@ export function createSessionLifecycle(
       compatibleSession &&
       request.sessionFile &&
       existsSync(request.sessionFile)
-        ? omitReasoningFromSession(SessionManager.open(request.sessionFile))
+        ? omitReasoningFromSession(
+            SessionManager.open(
+              request.sessionFile,
+              dirname(request.sessionFile),
+            ),
+          )
         : createLazySessionManager(
             request.workspacePath,
             scopedAgentDir,

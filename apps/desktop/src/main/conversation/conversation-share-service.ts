@@ -10,7 +10,7 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { Worker } from "node:worker_threads";
 import { z } from "zod";
@@ -253,7 +253,10 @@ export class ConversationShareService {
       throw new Error(
         "The session is too large to share. Export a smaller branch.",
       );
-    const source = SessionManager.open(thread.sessionFile)
+    const source = SessionManager.open(
+      thread.sessionFile,
+      dirname(thread.sessionFile),
+    )
       .getBranch()
       .filter((entry): entry is Message => entry.type === "message");
     const [gist, radius] = await Promise.all([

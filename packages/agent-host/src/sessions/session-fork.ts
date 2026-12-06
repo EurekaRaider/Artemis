@@ -1,3 +1,5 @@
+import { dirname } from "node:path";
+
 import { withoutComposerPredictions } from "../context/composer-prediction.js";
 import { SessionManager } from "@earendil-works/pi-coding-agent";
 
@@ -6,7 +8,12 @@ export function forkPiSession(
   entryId?: string,
   assistantText?: string,
 ): string {
-  const source = SessionManager.open(sourceSessionFile);
+  // Keep branched session files alongside the source session inside Artemis's
+  // isolated session directory rather than Pi 1.8's default ~/.pi/agent store.
+  const source = SessionManager.open(
+    sourceSessionFile,
+    dirname(sourceSessionFile),
+  );
   const branch = source.getBranch();
   const messages = branch.flatMap((entry) =>
     entry.type === "message" &&

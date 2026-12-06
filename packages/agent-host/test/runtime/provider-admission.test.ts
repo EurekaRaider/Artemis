@@ -113,7 +113,7 @@ describe("provider response rate-limit backoff", () => {
         delete: async () => {},
       },
     });
-    const model = runtime.getModel("anthropic", "claude-sonnet-4-5")!;
+    const model = runtime.getModel("anthropic", "claude-sonnet-4-6")!;
     const responses: Array<{
       status: number;
       headers: Record<string, string>;

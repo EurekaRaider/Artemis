@@ -34,7 +34,7 @@ export function anthropicReply(id: string): Response {
         id,
         type: "message",
         role: "assistant",
-        model: "claude-sonnet-4-5",
+        model: "claude-sonnet-4-6",
         content: [],
         stop_reason: null,
         stop_sequence: null,
@@ -106,7 +106,7 @@ export async function anthropicSession() {
       delete: async () => {},
     },
   });
-  const model = runtime.getModel("anthropic", "claude-sonnet-4-5")!;
+  const model = runtime.getModel("anthropic", "claude-sonnet-4-6")!;
   const controller = new PromptCacheController();
   runtime.streamSimple = (current, context, options) => {
     contexts.push(structuredClone(context));

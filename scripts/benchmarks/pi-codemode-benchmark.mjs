@@ -36,7 +36,10 @@ for (const concurrency of [1, 2, 4, 8, 16, 64]) {
   };
   const context = {
     tools: [gate],
-    sessionManager: { getBranch: () => [] },
+    sessionManager: {
+      getBranch: () => [],
+      getSessionId: () => "bench-session",
+    },
     async executeTool(name, args, { signal }) {
       active++;
       peak = Math.max(peak, active);
