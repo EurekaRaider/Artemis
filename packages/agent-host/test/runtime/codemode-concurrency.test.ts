@@ -25,6 +25,8 @@ function codemode(pool = new CodemodeWorkerPool(() => 64)) {
     },
     getSettings: () => ({}),
     getAllTools: () => [],
+    getPendingNamespaces: () => [],
+    on: () => {},
   } as unknown as ExtensionAPI);
   return tool!;
 }
@@ -134,6 +136,8 @@ it("preserves Pi's default queue, deadline and cancellation when no host hook is
     },
     getSettings: () => ({}),
     getAllTools: () => [],
+    getPendingNamespaces: () => [],
+    on: () => {},
   } as unknown as ExtensionAPI);
   const entered = Promise.withResolvers<void>();
   const release = Promise.withResolvers<void>();

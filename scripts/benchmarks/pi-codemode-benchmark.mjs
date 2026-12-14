@@ -26,6 +26,8 @@ for (const concurrency of [1, 2, 4, 8, 16, 64]) {
     },
     getSettings: () => ({}),
     getAllTools: () => [],
+    getPendingNamespaces: () => [],
+    on: () => {},
   });
   let active = 0;
   let peak = 0;

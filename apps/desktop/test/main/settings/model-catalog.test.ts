@@ -323,3 +323,30 @@ it.each([
     expect(entry?.thinkingLevels).toContain("max");
   },
 );
+
+it.each([
+  ["openai", "gpt-6.3-astra", 272_000, "max"],
+  ["openai-codex", "gpt-6.3-astra", 272_000, "max"],
+  ["azure", "gpt-6.3-astra", 272_000, "max"],
+  ["google-ai-ultra", "gemini-4-hydrogen", 1_048_576, "xhigh"],
+  ["google-ai-ultra", "gemini-4-neon", 1_048_576, "xhigh"],
+  ["google-ai-ultra", "gemini-4-carbon", 1_048_576, "high"],
+  ["google-ai-ultra", "gemini-3.5-flash-lite", 1_048_576, "high"],
+] as const)(
+  "exposes the Pi 1.10 catalog model %s/%s without thinking off",
+  async (providerId, modelId, contextWindow, highestThinkingLevel) => {
+    const catalog = filterVisibleModels(await loadBundledModelCatalog());
+    const entry = catalog.find(
+      (model) => model.providerId === providerId && model.modelId === modelId,
+    );
+    expect(entry).toMatchObject({
+      contextWindow,
+      reasoning: true,
+      highestThinkingLevel,
+      configured: false,
+    });
+    expect(entry?.thinkingLevels).not.toContain("off");
+    expect(entry?.thinkingLevels).toContain("low");
+    expect(entry?.thinkingLevels).toContain(highestThinkingLevel);
+  },
+);

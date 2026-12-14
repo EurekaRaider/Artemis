@@ -4,7 +4,7 @@
 
 Artemis uses Pi as its only agent loop. New tasks start in **Work**.
 
-The desktop and Agent Host pin `pi-ai` and `pi-coding-agent` to 1.8.0. Artemis preserves arbitrary JSON MCP results, including `null`, `false`, zero and arrays.
+The desktop and Agent Host pin `pi-ai` and `pi-coding-agent` to 1.10.0. Artemis preserves arbitrary JSON MCP results, including `null`, `false`, zero and arrays.
 
 | Mode     | Tools and completion                                                                                                                                              |
 | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |

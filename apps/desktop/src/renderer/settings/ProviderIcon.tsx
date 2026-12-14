@@ -15,6 +15,7 @@ export const PROVIDER_BRAND_ICONS: Readonly<Record<string, string>> = {
   fireworks: "fireworks",
   "github-copilot": "githubcopilot",
   google: "google",
+  "google-ai-ultra": "google",
   "google-vertex": "vertexai",
   groq: "groq",
   huggingface: "huggingface",
