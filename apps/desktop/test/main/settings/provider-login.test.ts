@@ -26,9 +26,11 @@ async function setup() {
     decryptString: (value) => value.toString(),
   });
   let credentials: CredentialStore;
+  const disposeRuntime = vi.fn(async () => {});
   vi.spyOn(ModelRuntime, "create").mockImplementation(async (options) => {
     credentials = options!.credentials!;
     return {
+      dispose: disposeRuntime,
       getProvider: () => undefined,
       getProviders: () => [
         {
@@ -67,6 +69,7 @@ async function setup() {
   return {
     settings,
     changed,
+    disposeRuntime,
     service: new ProviderLoginService(settings, changed),
   };
 }
@@ -144,4 +147,22 @@ it("rejects concurrent starts before model runtime initialization finishes", asy
     "Finish or cancel",
   );
   service.cancel((await first).id);
+});
+it("disposes its ModelRuntime idempotently and rejects logins after shutdown", async () => {
+  const { service, disposeRuntime } = await setup();
+  const release = Promise.withResolvers<void>();
+  disposeRuntime.mockImplementation(() => release.promise);
+  const started = await service.start("fixture", "oauth");
+  let settled = false;
+  const first = service.dispose().then(() => {
+    settled = true;
+  });
+  const second = service.dispose();
+  await vi.waitFor(() => expect(disposeRuntime).toHaveBeenCalledOnce());
+  expect(settled).toBe(false);
+  release.resolve();
+  await Promise.all([first, second]);
+  expect(settled).toBe(true);
+  expect(service.status(started.id).status).toBe("cancelled");
+  await expect(service.start("fixture", "oauth")).rejects.toThrow(/disposed/i);
 });

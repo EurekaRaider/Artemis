@@ -43,6 +43,10 @@ describe("bounded workspace read", () => {
       const tool = createWorkspaceReadTool(root);
       expect(tool.outputSchema).toBeDefined();
       const result = await tool.execute("read", { path: "picture.bin" });
+      expect(result.content[0]).toEqual({
+        type: "text",
+        text: expect.stringContaining(`picture.bin (${image.mimeType})`),
+      });
       expect(result.content).toContainEqual(
         expect.objectContaining({
           type: "image",
@@ -54,7 +58,7 @@ describe("bounded workspace read", () => {
           type: "image",
           mimeType: image.mimeType,
           data: expect.any(String),
-          note: expect.any(String),
+          note: expect.stringContaining(`picture.bin (${image.mimeType})`),
         }),
       );
       expect(JSON.stringify(result.details)).not.toContain(image.data);

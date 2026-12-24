@@ -350,3 +350,26 @@ it.each([
     expect(entry?.thinkingLevels).toContain(highestThinkingLevel);
   },
 );
+
+it.each([
+  ["anthropic", "claude-opus-5-6", 1_000_000, "max"],
+  ["anthropic", "claude-sonnet-5-6", 1_000_000, "max"],
+  ["google-ai-ultra", "gemini-helium", 1_048_576, "xhigh"],
+] as const)(
+  "exposes the Pi 1.11 catalog model %s/%s without thinking off",
+  async (providerId, modelId, contextWindow, highestThinkingLevel) => {
+    const catalog = filterVisibleModels(await loadBundledModelCatalog());
+    const entry = catalog.find(
+      (model) => model.providerId === providerId && model.modelId === modelId,
+    );
+    expect(entry).toMatchObject({
+      contextWindow,
+      reasoning: true,
+      highestThinkingLevel,
+      configured: false,
+    });
+    expect(entry?.thinkingLevels).not.toContain("off");
+    expect(entry?.thinkingLevels).toContain("low");
+    expect(entry?.thinkingLevels).toContain(highestThinkingLevel);
+  },
+);

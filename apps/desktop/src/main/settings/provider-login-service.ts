@@ -20,6 +20,8 @@ registerBunOAuthFlows();
 /** App-owned prompts: never timed out into an answer and never put credentials in a transcript. */
 export class ProviderLoginService {
   private starting = false;
+  private disposed = false;
+  private disposePromise?: Promise<void>;
   private runtime?: Promise<ModelRuntime>;
   private active?: {
     state: ProviderLoginState;
@@ -33,6 +35,8 @@ export class ProviderLoginService {
   ) {}
 
   private models(): Promise<ModelRuntime> {
+    if (this.disposed)
+      return Promise.reject(new Error("Provider login service is disposed."));
     const serialize = async <T>(
       id: string,
       action: () => Promise<T>,
@@ -109,12 +113,14 @@ export class ProviderLoginService {
     type: "api_key" | "oauth",
   ): Promise<ProviderLoginState> {
     const runtime = await this.models();
+    if (this.disposed) throw new Error("Provider login service is disposed.");
     if (
       !(await this.providers()).some(
         (p) => p.providerId === providerId && p.type === type,
       )
     )
       throw new Error("Provider login is unavailable.");
+    if (this.disposed) throw new Error("Provider login service is disposed.");
     const active = {
       state: {
         id: randomUUID(),
@@ -183,6 +189,17 @@ export class ProviderLoginService {
   }
   cancel(id?: string): void {
     if (!id || this.active?.state.id === id) this.active?.controller.abort();
+  }
+  dispose(): Promise<void> {
+    this.disposed = true;
+    this.cancel();
+    if (this.disposePromise) return this.disposePromise;
+    const pending = this.runtime;
+    delete this.runtime;
+    this.disposePromise = pending
+      ? pending.then((runtime) => runtime.dispose?.()).catch(() => undefined)
+      : Promise.resolve();
+    return this.disposePromise;
   }
   private prompt(
     active: NonNullable<ProviderLoginService["active"]>,

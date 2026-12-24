@@ -108,6 +108,7 @@ export function createSessionLifecycle(
     | "agentDir"
     | "codemodeWorkers"
     | "getModelRuntime"
+    | "disposeModelRuntime"
     | "customAgentToolAllowed"
     | "promptCache"
     | "configureSessionCompaction"
@@ -1100,7 +1101,7 @@ export function createSessionLifecycle(
     return hosted;
   }
 
-  function dispose(): void {
+  function dispose(): Promise<void> {
     services.codemodeWorkers.dispose();
     for (const hosted of services.threads.values()) {
       hosted.unsubscribe();
@@ -1116,6 +1117,7 @@ export function createSessionLifecycle(
       services.bashExecutions.disposeThread(hosted.threadId);
     }
     services.threads.clear();
+    return services.disposeModelRuntime();
   }
   const handlers = {
     openThread,

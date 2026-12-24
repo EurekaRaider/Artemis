@@ -4,7 +4,7 @@
 
 Artemis 只使用 Pi 作为 Agent 循环。新任务默认进入 **Work**。
 
-桌面端与 Agent Host 将 `pi-ai` 和 `pi-coding-agent` 固定到 1.10.0。Artemis 保留 MCP 任意 JSON 结构化结果，包括 `null`、`false`、零和数组。
+桌面端与 Agent Host 将 `pi-ai` 和 `pi-coding-agent` 固定到 1.11.0。Artemis 保留 MCP 任意 JSON 结构化结果，包括 `null`、`false`、零和数组。
 
 | 模式     | 工具与完成方式                                                                                                  |
 | -------- | --------------------------------------------------------------------------------------------------------------- |

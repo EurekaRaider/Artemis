@@ -3,7 +3,10 @@ import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { AnyModel, Credential, Provider } from "@earendil-works/pi-ai";
 import { isModelType } from "@earendil-works/pi-ai";
-import { personalizeOpenRouterCatalog } from "@earendil-works/pi-ai/providers/openrouter";
+import {
+  OPENROUTER_BASE_URL,
+  personalizeOpenRouterCatalog,
+} from "@earendil-works/pi-ai/providers/openrouter-user-models";
 
 interface CatalogEntry {
   id: string;
@@ -72,7 +75,7 @@ export async function personalizeArtemisOpenRouter(
 ): Promise<Provider | undefined> {
   const key = credential.type === "oauth" ? credential.access : credential.key;
   if (!key) return undefined;
-  const baseUrl = provider.baseUrl ?? "https://openrouter.ai/api/v1";
+  const baseUrl = provider.baseUrl ?? OPENROUTER_BASE_URL;
   const baseline = provider.getAllModels?.() ?? provider.getModels();
   const fingerprint = createHash("sha256")
     .update(JSON.stringify([baseUrl, key, baseline]))
@@ -95,9 +98,7 @@ export async function personalizeArtemisOpenRouter(
       const refreshed = await personalizeOpenRouterCatalog(baseline, {
         credential,
         baseUrl,
-        allowNetwork: true,
         signal: AbortSignal.timeout(8_000),
-        publish: async () => true,
       });
       // Pi returns the original catalog for unsupported endpoints or rejected keys.
       if (refreshed === baseline) return undefined;

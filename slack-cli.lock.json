@@ -1,36 +1,36 @@
 {
   "schemaVersion": 1,
   "repository": "slackapi/slack-cli",
-  "version": "4.16.0",
-  "releaseId": 479007778,
+  "version": "4.17.0",
+  "releaseId": 488678657,
   "licenseSha256": "a65d087cf010a52f8736da6b387df1feb7089e2c0636ef21cb86bef05940e0a4",
   "targets": {
     "darwin-arm64": {
-      "url": "https://github.com/slackapi/slack-cli/releases/download/v4.16.0/slack_cli_4.16.0_macOS_arm64.zip",
-      "sha256": "da0afce035016761f99e3e0a785185dfa1eadd04672405b5b72019b5b42968a6",
-      "archiveBytes": 9573229,
+      "url": "https://github.com/slackapi/slack-cli/releases/download/v4.17.0/slack_cli_4.17.0_macOS_arm64.zip",
+      "sha256": "8c99abfffdc377f076f1d93d359f0e70f3f76ee1da72dbd1dd27f85cadddc919",
+      "archiveBytes": 9644414,
       "executable": "slack",
-      "binaryBytes": 26064656,
-      "binarySha256": "ad91bf7f334ed78d556fabfaaeb59252c79277e69fd98f932db7bcfde335d6a2",
-      "contentSha256": "e3896eacdef998db05fa0efbdb6fda58a1844835cd6ae619287e15a181180d4c"
+      "binaryBytes": 26233376,
+      "binarySha256": "9487d5e81b4cf745b79d4682e42b3458af5e50de3762eb33322adc222b559073",
+      "contentSha256": "2d9dbceda3f264556def444d2df451ecd20e3a5705a2d85a4e37b65a6ef304b0"
     },
     "darwin-x64": {
-      "url": "https://github.com/slackapi/slack-cli/releases/download/v4.16.0/slack_cli_4.16.0_macOS_amd64.zip",
-      "sha256": "96f514ad046260b486051263d0eeb166014fdc54ea5251d1a746ea2bba9327fb",
-      "archiveBytes": 10671875,
+      "url": "https://github.com/slackapi/slack-cli/releases/download/v4.17.0/slack_cli_4.17.0_macOS_amd64.zip",
+      "sha256": "f14043294f3b3d420a32dd6eedb79a5260b4424997fc05fcfbc3bbad61dd44e8",
+      "archiveBytes": 10749187,
       "executable": "slack",
-      "binaryBytes": 28484448,
-      "binarySha256": "ef51a43bd4e65b3de3b61dc58ca9d18f48e556d3b101738e357e094045a41991",
-      "contentSha256": "3e3e36f84caf49a2be4aa5c1e89509cc40336a75e4ee780c183de1a797b55472"
+      "binaryBytes": 28661488,
+      "binarySha256": "932a7c9b0ad3f892a2d8c396da8f991b18e4b7f3c36ed25caab2f9a33a978d79",
+      "contentSha256": "8a38c516f6cd3eb7258dedfe171f47290a57bd4780e272836b1b5482b2f6213a"
     },
     "win32-x64": {
-      "url": "https://github.com/slackapi/slack-cli/releases/download/v4.16.0/slack_cli_4.16.0_windows_64-bit.zip",
-      "sha256": "e4177aec172f0889b0993860d955fc6a46499a25191a83c617dea753533b3605",
-      "archiveBytes": 10534603,
+      "url": "https://github.com/slackapi/slack-cli/releases/download/v4.17.0/slack_cli_4.17.0_windows_64-bit.zip",
+      "sha256": "8006ef1c9e3a5ff9098371ac84ce6b8854277eb6ef6e68ac52e52670e1aa6429",
+      "archiveBytes": 10612370,
       "executable": "bin/slack.exe",
-      "binaryBytes": 27969024,
-      "binarySha256": "88ae062adf253e2d90f2885d4a7b4615fa1ed2d6ed8b0879c7175b89e9b62b16",
-      "contentSha256": "21e3aafd92f15cd1645ad4be637114cee39d7225bc45e9fe1df30a5c0bd59b1d"
+      "binaryBytes": 28152832,
+      "binarySha256": "6f000c020afc051344fb210e08e469b8bf4009e1ca3b63f22ea4cfd2526be921",
+      "contentSha256": "9f2055221a4984f19b7f164e68d1c423a3a36b7b555a5af70b22232cb07a6a82"
     }
   }
 }

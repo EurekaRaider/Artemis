@@ -50,6 +50,7 @@ export interface AgentRuntimeDependencies {
   readonly registeredProviderIds: Set<string>;
   openRouterCatalogPersonalized: boolean;
   getModelRuntime(): ReturnType<typeof ModelRuntime.create>;
+  disposeModelRuntime(): Promise<void>;
   registeredVirtualModels: Array<{
     provider: string;
     id: string;

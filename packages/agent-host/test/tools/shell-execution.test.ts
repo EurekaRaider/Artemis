@@ -39,6 +39,24 @@ describe("shell execution", () => {
     expect(script).toContain("Write-Output '你好'");
     expect(script).toContain("$LASTEXITCODE");
     expect(script).not.toContain("CurrentUserAllHosts");
+    expect(invocation.env.POWERSHELL_TELEMETRY_OPTOUT).toBe("1");
+  });
+
+  it("preserves an explicit PowerShell telemetry setting regardless of key casing", () => {
+    const invocation = buildShellInvocation(
+      {
+        kind: "powershell",
+        executable: "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+        edition: "Core",
+        version: "7.6.0",
+      },
+      "Write-Output 'ok'",
+      "environment",
+      { Powershell_Telemetry_Optout: "0" },
+    );
+
+    expect(invocation.env.Powershell_Telemetry_Optout).toBe("0");
+    expect(invocation.env.POWERSHELL_TELEMETRY_OPTOUT).toBeUndefined();
   });
 
   it("loads PowerShell profiles only in full compatibility mode", () => {

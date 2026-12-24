@@ -126,6 +126,13 @@ export function buildShellInvocation(
 ): { args: string[]; env: Record<string, string> } {
   const env = definedEnvironment(environment);
   if (shell.kind === "powershell") {
+    if (
+      !Object.keys(env).some(
+        (key) => key.toLowerCase() === "powershell_telemetry_optout",
+      )
+    ) {
+      env.POWERSHELL_TELEMETRY_OPTOUT = "1";
+    }
     const bootstrap =
       profileMode === "full"
         ? windowsProfileBootstrap(powershellAgentProfile(environment))

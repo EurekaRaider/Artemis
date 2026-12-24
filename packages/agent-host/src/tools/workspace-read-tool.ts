@@ -131,7 +131,7 @@ export function createWorkspaceReadTool(
             throw new Error(
               "Cannot decode or resize this image within the model's image limits.",
             );
-          const note = `[Image: original ${image.originalWidth}x${image.originalHeight}, displayed ${image.width}x${image.height}. Coordinates refer to the displayed image.]`;
+          const note = `[Image ${params.path} (${image.mimeType}): original ${image.originalWidth}x${image.originalHeight}, displayed ${image.width}x${image.height}. Coordinates refer to the displayed image.]`;
           return {
             ...imageReadResult(image.data, image.mimeType, note),
             details: {

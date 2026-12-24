@@ -31,7 +31,12 @@ function dependencies() {
   const context = {
     app,
     dialog,
-    providerLoginService: { cancel: vi.fn() },
+    providerLoginService: {
+      cancel: vi.fn(),
+      dispose: vi.fn(async () => {
+        trace.push("provider-login");
+      }),
+    },
     conversationShareService: dispose("share"),
     computerUseHost: dispose("computer"),
     computerPreviewHost: dispose("preview"),
@@ -84,6 +89,7 @@ describe("desktop lifecycle shutdown order", () => {
     const event = { preventDefault: vi.fn() };
     before(event);
     expect(event.preventDefault).not.toHaveBeenCalled();
+    expect(f.context.providerLoginService.dispose).toHaveBeenCalledOnce();
     expect(f.context.agentProcess.dispose).toHaveBeenCalledOnce();
     expect(f.context.store.close).not.toHaveBeenCalled();
     (await mainListener("will-quit", f.context))();
@@ -122,6 +128,7 @@ describe("desktop lifecycle shutdown order", () => {
     expect(f.trace.indexOf("cancel-turn")).toBeLessThan(
       f.trace.indexOf("end-hook"),
     );
+    expect(context.providerLoginService.dispose).toHaveBeenCalledOnce();
     expect(context.store.close).not.toHaveBeenCalled();
   });
   it("keeps the app open and reports a failed editor flush without cancelling work", async () => {

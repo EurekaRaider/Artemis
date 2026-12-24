@@ -335,8 +335,20 @@ parentPort.on("message", (event) => {
   void handle(event.data as AgentHostCommand);
 });
 
+let exiting = false;
 process.on("SIGTERM", () => {
-  host.dispose();
-  eventBatcher.dispose();
-  process.exit(0);
+  if (exiting) return;
+  exiting = true;
+  const timeout = setTimeout(() => {
+    eventBatcher.dispose();
+    process.exit(0);
+  }, 2_000);
+  void host
+    .dispose()
+    .catch(() => undefined)
+    .finally(() => {
+      clearTimeout(timeout);
+      eventBatcher.dispose();
+      process.exit(0);
+    });
 });

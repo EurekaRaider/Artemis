@@ -113,6 +113,7 @@ export function installApplicationLifecycle(services: Dependencies): void {
           await Promise.allSettled([...activeTurns.keys()].map(cancelTaskTurn));
           services.hooksService?.dispose();
           await Promise.allSettled([
+            services.providerLoginService?.dispose?.(),
             services.mcpClientManager?.dispose(),
             services.imService?.quiesce(),
             ...[...openedThreads].map((id) => endHookSession(id)),
@@ -157,6 +158,7 @@ export function installApplicationLifecycle(services: Dependencies): void {
         () => undefined,
       );
     }
+    void services.providerLoginService?.dispose?.();
     void services.mcpClientManager?.dispose();
     services.agentProcess?.dispose();
   });

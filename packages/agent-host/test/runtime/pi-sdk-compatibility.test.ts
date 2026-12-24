@@ -18,6 +18,7 @@ import {
 } from "@earendil-works/pi-ai";
 import { Type } from "@sinclair/typebox";
 import { createHooksBridge } from "../../src/tools/hooks-bridge.js";
+import { ArtemisAgentHost } from "../../src/runtime/runtime.js";
 import {
   defineBrokerTool,
   modelApprovalParameter,
@@ -87,6 +88,7 @@ async function fixture(extension: ExtensionFactory) {
   });
   cleanups.push(async () => {
     session.dispose();
+    await modelRuntime.dispose();
     await rm(root, { recursive: true, force: true });
   });
   const stream = vi
@@ -465,3 +467,29 @@ it.each([null, false, { value: 42 }])(
     expect(JSON.stringify(context.messages)).toContain("POST_TOOL_CONTEXT");
   },
 );
+
+it("disposes its Pi ModelRuntime cleanly and idempotently when the host shuts down", async () => {
+  const root = await mkdtemp(join(tmpdir(), "artemis-host-dispose-"));
+  cleanups.push(() => rm(root, { recursive: true, force: true }));
+  const release = Promise.withResolvers<void>();
+  const disposeSpy = vi
+    .spyOn(ModelRuntime.prototype, "dispose")
+    .mockImplementation(() => release.promise);
+  const host = new ArtemisAgentHost(
+    { async request() {} },
+    { emit() {} },
+    { agentDir: root },
+  );
+  await host.catalog();
+  let settled = false;
+  const first = host.dispose().then(() => {
+    settled = true;
+  });
+  const second = host.dispose();
+  await vi.waitFor(() => expect(disposeSpy).toHaveBeenCalledOnce());
+  expect(settled).toBe(false);
+  release.resolve();
+  await Promise.all([first, second]);
+  expect(settled).toBe(true);
+  expect(disposeSpy).toHaveBeenCalledOnce();
+});

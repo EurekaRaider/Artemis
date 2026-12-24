@@ -184,6 +184,9 @@ export class ArtemisAgentHost {
       get getModelRuntime() {
         return host.getModelRuntime.bind(host);
       },
+      get disposeModelRuntime() {
+        return host.disposeModelRuntime.bind(host);
+      },
       get registeredVirtualModels() {
         return host.registeredVirtualModels;
       },
@@ -509,6 +512,10 @@ export class ArtemisAgentHost {
 
   private getModelRuntime(): ReturnType<typeof ModelRuntime.create> {
     return this.modelRuntime.getModelRuntime();
+  }
+
+  private disposeModelRuntime(): Promise<void> {
+    return this.modelRuntime.disposeModelRuntime();
   }
 
   private openRouterCatalogPersonalized = false;
@@ -1124,7 +1131,7 @@ export class ArtemisAgentHost {
     return this.sessionLifecycle.requireActiveThread(threadId);
   }
 
-  dispose(): void {
+  dispose(): Promise<void> {
     return this.sessionLifecycle.dispose();
   }
 }

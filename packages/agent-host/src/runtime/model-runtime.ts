@@ -63,7 +63,13 @@ export function createModelRuntime(
     | "emitContextUsage"
   >,
 ) {
+  let disposed = false;
+  let disposePromise: Promise<void> | undefined;
+
   function getModelRuntime(): ReturnType<typeof ModelRuntime.create> {
+    if (disposed) {
+      return Promise.reject(new Error("Agent host is disposed."));
+    }
     services.modelRuntimePromise ??= ModelRuntime.create({
       credentials: services.credentials,
       // Restore immediately. Network discovery runs after custom providers and
@@ -88,6 +94,17 @@ export function createModelRuntime(
       );
     });
     return services.modelRuntimePromise;
+  }
+
+  function disposeModelRuntime(): Promise<void> {
+    disposed = true;
+    if (disposePromise) return disposePromise;
+    const pending = services.modelRuntimePromise;
+    services.modelRuntimePromise = undefined;
+    disposePromise = pending
+      ? pending.then((runtime) => runtime.dispose()).catch(() => undefined)
+      : Promise.resolve();
+    return disposePromise;
   }
 
   function usesPiPublicCatalog(runtime: ModelRuntime, providerId: string) {
@@ -356,16 +373,33 @@ export function createModelRuntime(
 
   async function catalog(): Promise<AgentRuntimeCatalog> {
     const modelRuntime = await services.getModelRuntime();
-    // Credentials are replaced outside Pi's login/logout API. Refresh its
-    // availability snapshot before reporting whether a provider is configured.
+    // Credentials are replaced outside Pi's login/logout API. Refresh Pi's
+    // snapshot, and read live auth status directly so fire-and-forget refreshes
+    // triggered by registerProvider() cannot leave catalog() with a stale snapshot.
     await modelRuntime.refresh({ allowNetwork: false });
+    const configuredProviders = new Set(
+      (
+        await Promise.all(
+          modelRuntime
+            .getProviders()
+            .map(
+              async (provider) =>
+                [
+                  provider.id,
+                  Boolean(await modelRuntime.checkAuth(provider.id)),
+                ] as const,
+            ),
+        )
+      )
+        .filter(([, configured]) => configured)
+        .map(([providerId]) => providerId),
+    );
     const publicCatalogs = modelRuntime
       .getProviders()
       .map((provider) => provider.id)
       .filter(
         (id) =>
-          modelRuntime.hasConfiguredAuth(id) &&
-          usesPiPublicCatalog(modelRuntime, id),
+          configuredProviders.has(id) && usesPiPublicCatalog(modelRuntime, id),
       );
     await refreshPublicCatalogs(modelRuntime, publicCatalogs);
     return {
@@ -382,7 +416,7 @@ export function createModelRuntime(
           thinkingLevels,
           highestThinkingLevel: thinkingLevels.at(-1) ?? "off",
           contextWindow: model.contextWindow,
-          configured: modelRuntime.hasConfiguredAuth(model.provider),
+          configured: configuredProviders.has(model.provider),
         };
       }),
       ...(services.configuration.selection
@@ -431,6 +465,7 @@ export function createModelRuntime(
   }
   const handlers = {
     getModelRuntime,
+    disposeModelRuntime,
     configure,
     refreshThreadConfiguration,
     setThreadModel,
