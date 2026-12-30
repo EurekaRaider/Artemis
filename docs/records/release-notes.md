@@ -1,13 +1,11 @@
-# Artemis v2.0.21
+# Artemis v2.0.22
 
 ## 中文
 
-- 将内置 Pi 引擎（`pi-ai`、`pi-coding-agent`）升级至 1.11.0，新增 Anthropic Claude Opus 5.6 / Sonnet 5.6（含严格工具校验降级重试）、Google AI Ultra 的 Gemini Helium 与 Cloudflare Clef 2 决策模型，同时带来 Codemode 直接调用脚本专属工具时的引导报错与沙盒边界提示、Gemini 别名定价与思考配置修复、Radius 网关凭证/目录隔离、OAuth 只读鉴权防误刷，以及退出时等待 OAuth 刷新落盘的 `ModelRuntime.dispose()` 能力。
-- 在 Artemis Agent Host、Worker `SIGTERM` 退出路径与桌面端登录服务关闭流程中接入 `ModelRuntime.dispose()`，同时改进内置图片读取工具输出文件路径与格式、为 Windows PowerShell 默认注入 `POWERSHELL_TELEMETRY_OPTOUT=1`、将 OpenRouter 账号目录个性化改为轻量入口导入，并修复目录查询在并发配置更新下可能读取旧鉴权快照的竞态问题。
-- 将内置 Slack CLI 锁定升级至 v4.17.0 并校验三端官方发行包摘要，同时升级生产依赖中的 `axios` 与 `es-toolkit` 以清除高危安全告警。
+- 将内置 Pi 引擎（`pi-ai`、`pi-coding-agent`）升级至 1.12.0，同步刷新 14 家服务商的内置模型目录（包括在 GitHub Copilot、Amazon Bedrock、Cloudflare AI Gateway、Radius 与 OpenRouter 上架 Claude Opus 5.6 / Sonnet 5.6，新增 Kimi K3.2 Flash、Qwen4 35B-A3B、GLM-5.4、Hy4.1 Flash 与 SubQ Savant 1.4 / 1.5，将 Gemini 4 Argon / Carbon 最大输出提升至 65K，并更新多家模型上下文与定价），优化 Google AI Ultra 过期重登提示文案，并将 `semver` 升级至 7.8.6 以修复 `GHSA-rfgr-cjwv-66j6`。
+- 改进桌面端服务商设备码登录流程，在服务商提供合法 HTTP(S) `verificationUriComplete` 时优先生成预填验证码的直达链接，并在缺失或非法时安全回退至 `verificationUri`；同时将桌面端及生产依赖中的 `semver` 统一升级至 7.8.6，并将 `tar` 升级至 8.2.3 以清除高危安全告警。
 
 ## English
 
-- Upgraded the bundled Pi runtime (`pi-ai`, `pi-coding-agent`) to 1.11.0, adding Anthropic Claude Opus 5.6 and Sonnet 5.6 (with automatic non-strict retry for tool schemas rejected by strict enforcement), Gemini Helium on Google AI Ultra, and Cloudflare's Clef 2 classifier, alongside clearer Codemode direct-call guidance and sandbox API documentation, Gemini alias pricing/thinking fixes, Radius gateway credential and catalog isolation, read-only OAuth auth checks, and `ModelRuntime.dispose()` to settle in-flight OAuth refreshes on exit.
-- Wired `ModelRuntime.dispose()` into Agent Host teardown, worker `SIGTERM` handling, and desktop provider login shutdown; included the file path and MIME type in workspace image read notes; defaulted `POWERSHELL_TELEMETRY_OPTOUT=1` for Windows PowerShell runs unless already configured; switched OpenRouter catalog personalization to the lightweight `openrouter-user-models` subpath; and resolved a catalog auth snapshot race against background provider refreshes.
-- Updated the pinned Slack CLI release to v4.17.0 with verified official archive digests and upgraded production `axios` and `es-toolkit` resolutions to clear high-severity security advisories.
+- Upgraded the bundled Pi runtime (`pi-ai`, `pi-coding-agent`) to 1.12.0, refreshing built-in model catalogs across 14 providers (adding Claude Opus 5.6 and Sonnet 5.6 on GitHub Copilot, Amazon Bedrock, Cloudflare AI Gateway, Radius, and OpenRouter; adding Kimi K3.2 Flash, Qwen4 35B-A3B, GLM-5.4, Hy4.1 Flash, and SubQ Savant 1.4/1.5; raising Gemini 4 Argon and Carbon max output to 65K; and updating provider pricing and context limits), replacing CLI-specific Google AI Ultra re-authentication text with desktop-friendly messaging, and updating `semver` to 7.8.6 to address `GHSA-rfgr-cjwv-66j6`.
+- Updated desktop device-code OAuth login to prefer validated HTTP(S) `verificationUriComplete` URLs when provided while falling back safely to `verificationUri` and retaining the displayed user code, aligned desktop and transitive production `semver` resolutions to 7.8.6, and upgraded `tar` to 8.2.3 to clear high-severity security advisories.

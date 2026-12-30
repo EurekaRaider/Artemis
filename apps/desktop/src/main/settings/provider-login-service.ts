@@ -247,7 +247,12 @@ export class ProviderLoginService {
       link(event.url, event.instructions ?? "Open provider login");
     } else if (event.type === "device_code") {
       state.messages.push(event.userCode);
-      link(event.verificationUri, "Open provider login");
+      const loginUrl =
+        event.verificationUriComplete &&
+        /^https?:\/\//i.test(event.verificationUriComplete)
+          ? event.verificationUriComplete
+          : event.verificationUri;
+      link(loginUrl, "Open provider login");
     } else {
       state.messages.push(event.message);
       if (event.type === "info")

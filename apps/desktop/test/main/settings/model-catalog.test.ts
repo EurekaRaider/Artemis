@@ -373,3 +373,51 @@ it.each([
     expect(entry?.thinkingLevels).toContain(highestThinkingLevel);
   },
 );
+
+it.each([
+  ["github-copilot", "claude-opus-5.6", 1_000_000, "max", false],
+  ["github-copilot", "claude-sonnet-5.6", 1_000_000, "max", false],
+  ["radius", "claude-opus-5-6", 1_000_000, "max", false],
+  ["radius", "claude-sonnet-5-6", 1_000_000, "max", false],
+  [
+    "amazon-bedrock",
+    "global.anthropic.claude-opus-5-6",
+    1_000_000,
+    "max",
+    false,
+  ],
+  [
+    "amazon-bedrock",
+    "global.anthropic.claude-sonnet-5-6",
+    1_000_000,
+    "max",
+    false,
+  ],
+  ["kimi-coding", "k3.2-flash", 1_048_576, "max", false],
+  ["qwen-token-plan", "qwen4-35b-a3b", 1_000_000, "xhigh", true],
+  ["qwen-token-plan-cn", "qwen4-35b-a3b", 1_000_000, "xhigh", true],
+] as const)(
+  "exposes the Pi 1.12 catalog model %s/%s with its capabilities",
+  async (
+    providerId,
+    modelId,
+    contextWindow,
+    highestThinkingLevel,
+    supportsOff,
+  ) => {
+    const catalog = filterVisibleModels(await loadBundledModelCatalog());
+    const entry = catalog.find(
+      (model) => model.providerId === providerId && model.modelId === modelId,
+    );
+    expect(entry).toMatchObject({
+      contextWindow,
+      reasoning: true,
+      highestThinkingLevel,
+      configured: false,
+    });
+    if (supportsOff) expect(entry?.thinkingLevels).toContain("off");
+    else expect(entry?.thinkingLevels).not.toContain("off");
+    expect(entry?.thinkingLevels).toContain("low");
+    expect(entry?.thinkingLevels).toContain(highestThinkingLevel);
+  },
+);

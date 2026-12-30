@@ -148,6 +148,79 @@ it("rejects concurrent starts before model runtime initialization finishes", asy
   );
   service.cancel((await first).id);
 });
+it("prefers a valid verificationUriComplete for device-code logins and falls back safely", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "artemis-device-uri-"));
+  dirs.push(dir);
+  const settings = new EncryptedSettingsStore(join(dir, "settings.json"), {
+    isEncryptionAvailable: () => true,
+    encryptString: (value) => Buffer.from(value),
+    decryptString: (value) => value.toString(),
+  });
+  let notifyEvent: Parameters<AuthInteraction["notify"]>[0] = {
+    type: "device_code",
+    userCode: "WXYZ-1234",
+    verificationUri: "https://example.test/activate",
+    verificationUriComplete:
+      "https://example.test/activate?user_code=WXYZ-1234",
+  };
+  vi.spyOn(ModelRuntime, "create").mockResolvedValue({
+    dispose: vi.fn(async () => {}),
+    getProvider: () => undefined,
+    getProviders: () => [
+      {
+        id: "fixture",
+        auth: { oauth: { name: "Fixture login", login: () => {} } },
+      },
+    ],
+    login: async (
+      _id: string,
+      _type: unknown,
+      interaction: AuthInteraction,
+    ) => {
+      interaction.notify(notifyEvent);
+      await interaction.prompt({ type: "text", message: "Wait" });
+    },
+  } as unknown as ModelRuntime);
+
+  const service = new ProviderLoginService(settings, async () => {});
+  const withComplete = await service.start("fixture", "oauth");
+  await vi.waitFor(() =>
+    expect(service.status(withComplete.id).prompt).toBeDefined(),
+  );
+  expect(service.status(withComplete.id).messages).toContain("WXYZ-1234");
+  expect(service.status(withComplete.id).links).toEqual([
+    {
+      url: "https://example.test/activate?user_code=WXYZ-1234",
+      label: "Open provider login",
+    },
+  ]);
+  service.cancel(withComplete.id);
+  await vi.waitFor(() =>
+    expect(service.status(withComplete.id).status).toBe("cancelled"),
+  );
+
+  notifyEvent = {
+    type: "device_code",
+    userCode: "FALLBACK-1",
+    verificationUri: "https://example.test/activate",
+    verificationUriComplete: "javascript:alert(1)",
+  };
+  const withUnsafeComplete = await service.start("fixture", "oauth");
+  await vi.waitFor(() =>
+    expect(service.status(withUnsafeComplete.id).prompt).toBeDefined(),
+  );
+  expect(service.status(withUnsafeComplete.id).links).toEqual([
+    {
+      url: "https://example.test/activate",
+      label: "Open provider login",
+    },
+  ]);
+  service.cancel(withUnsafeComplete.id);
+  await vi.waitFor(() =>
+    expect(service.status(withUnsafeComplete.id).status).toBe("cancelled"),
+  );
+});
+
 it("disposes its ModelRuntime idempotently and rejects logins after shutdown", async () => {
   const { service, disposeRuntime } = await setup();
   const release = Promise.withResolvers<void>();
