@@ -1,0 +1,41 @@
+WEBVTT
+
+1
+00:00.000 --> 00:08.000
+Artemis — ruang kerja agen AI desktop lokal untuk kode, riset, dan dokumen.
+
+2
+00:08.000 --> 00:20.000
+Tiga mode: Plan (baca saja), Work (eksekusi dengan persetujuan), dan Codemode (skrip).
+
+3
+00:20.000 --> 00:28.000
+Tinjauan Git, worktree, terminal bawaan, dan editor Markdown di samping percakapan.
+
+4
+00:28.000 --> 00:36.000
+Peramban sandbox bawaan dan agen spesialis paralel di panel Agent Team.
+
+5
+00:36.000 --> 00:44.000
+Target lokal, batas token, otomasi terjadwal, dan memori proyek.
+
+6
+00:44.000 --> 00:52.000
+Kolaborasi obrolan pribadi dan grup di Feishu / Lark dan Slack dengan izin per proyek.
+
+7
+00:52.000 --> 01:02.000
+Pusat Sumber Daya untuk plugin, MCP, skill, alat Office, Computer Use, Design, dan Hooks.
+
+8
+01:02.000 --> 01:14.000
+Isolasi empat lapis: antarmuka terpisah, gerbang kebijakan lokal, proses agen, dan sandbox OS.
+
+9
+01:14.000 --> 01:24.000
+Hubungkan penyedia model Anda sendiri atau endpoint kompatibel dan pantau token secara lokal.
+
+10
+01:24.000 --> 01:36.000
+Tema terang dan gelap, skin kustom, serta 14 bahasa termasuk Arab RTL.

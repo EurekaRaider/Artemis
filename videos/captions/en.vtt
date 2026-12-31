@@ -1,0 +1,41 @@
+WEBVTT
+
+1
+00:00.000 --> 00:08.000
+Artemis — a local-first desktop AI agent workspace for coding, research, and everyday work.
+
+2
+00:08.000 --> 00:20.000
+Three task modes: Plan (read-only), Work (approval-gated execution), and Codemode (scripted tools).
+
+3
+00:20.000 --> 00:28.000
+Git review, worktrees, integrated terminal, and dual-view Markdown editor beside your chat.
+
+4
+00:28.000 --> 00:36.000
+Sandboxed built-in browser and parallel specialist child agents in the Agent Team panel.
+
+5
+00:36.000 --> 00:44.000
+Local goals, token budgets, scheduled automations, and project memory.
+
+6
+00:44.000 --> 00:52.000
+Feishu / Lark and Slack direct and group workflows with per-member, per-project authorization.
+
+7
+00:52.000 --> 01:02.000
+Resource Center for plugins, MCP, skills, Office document tools, Computer Use, Design, and Hooks.
+
+8
+01:02.000 --> 01:14.000
+Four-layer isolation: sandboxed UI, local policy gatekeeper, separate agent process, and OS sandboxes.
+
+9
+01:14.000 --> 01:24.000
+Bring your own model provider or compatible endpoint and track token usage locally.
+
+10
+01:24.000 --> 01:36.000
+Light and dark themes, custom skins, and 14 languages including RTL Arabic.

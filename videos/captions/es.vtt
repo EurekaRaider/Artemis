@@ -1,0 +1,41 @@
+WEBVTT
+
+1
+00:00.000 --> 00:08.000
+Artemis: un espacio de trabajo local con agentes de IA para código, investigación y documentos.
+
+2
+00:08.000 --> 00:20.000
+Tres modos: Plan (solo lectura), Work (ejecución con aprobaciones) y Codemode (scripts).
+
+3
+00:20.000 --> 00:28.000
+Revisión de Git, worktrees, terminal integrado y editor Markdown junto a tu conversación.
+
+4
+00:28.000 --> 00:36.000
+Navegador integrado en sandbox y agentes especialistas en paralelo en Agent Team.
+
+5
+00:36.000 --> 00:44.000
+Objetivos locales, presupuestos de tokens, automatizaciones programadas y memoria de proyecto.
+
+6
+00:44.000 --> 00:52.000
+Colaboración directa y en grupo en Feishu / Lark y Slack con permisos por miembro y proyecto.
+
+7
+00:52.000 --> 01:02.000
+Centro de recursos para plugins, MCP, habilidades, Office, Computer Use, Design y Hooks.
+
+8
+01:02.000 --> 01:14.000
+Aislamiento en cuatro capas: interfaz aislada, control local, proceso de agente y sandbox del SO.
+
+9
+01:14.000 --> 01:24.000
+Usa tu propio proveedor de modelos o endpoint compatible y controla el gasto de tokens localmente.
+
+10
+01:24.000 --> 01:36.000
+Temas claro y oscuro, pieles personalizables y 14 idiomas incluido árabe RTL.
